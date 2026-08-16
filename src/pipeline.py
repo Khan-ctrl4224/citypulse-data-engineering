@@ -21,22 +21,22 @@ def run_step(name, command):
 def main():
     run_step(
         "Bronze ingestion",
-        [sys.executable, "src/ingestion/ingest.py"],
+        [sys.executable, "-m", "src.ingestion.ingest"],
     )
 
     run_step(
         "Validation + quarantine",
-        [sys.executable, "src/validation/run_validation.py"],
+       [sys.executable, "-m", "src.validation.run_validation"],
     )
 
     run_step(
         "Silver load",
-        [sys.executable, "src/transformation/load_silver.py"],
+        [sys.executable, "-m", "src.transformation.load_silver"],
     )
 
     run_step(
         "Gold transformation",
-        [sys.executable, "src/transformation/build_gold.py"],
+        [sys.executable, "-m", "src.transformation.build_gold"],
     )
 
     logger.info("=" * 50)

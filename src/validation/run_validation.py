@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from weather_validator import validate_weather
+from src.validation.weather_validator import validate_weather
 from src.utils.logger import logger
 
 
