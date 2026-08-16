@@ -2,20 +2,25 @@ import json
 from pathlib import Path
 from urllib.request import urlopen
 
+from src.config import (
+    LATITUDE,
+    LONGITUDE,
+    TIMEZONE,
+    WEATHER_API_URL,
+    BRONZE_DIR,
+)
 
-LATITUDE = 12.9716
-LONGITUDE = 77.5946
+
+BRONZE_DIR = Path(BRONZE_DIR)
 
 API_URL = (
-    "https://api.open-meteo.com/v1/forecast"
+    f"{WEATHER_API_URL}"
     f"?latitude={LATITUDE}"
     f"&longitude={LONGITUDE}"
     "&current=temperature_2m,relative_humidity_2m,"
     "precipitation,rain,wind_speed_10m,weather_code"
-    "&timezone=Asia%2FKolkata"
+    f"&timezone={TIMEZONE.replace('/', '%2F')}"
 )
-
-BRONZE_DIR = Path("data/bronze/weather")
 
 
 def fetch_weather():
