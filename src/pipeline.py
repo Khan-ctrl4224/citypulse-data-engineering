@@ -1,19 +1,21 @@
 import subprocess
 import sys
 
+from src.utils.logger import logger
+
 
 def run_step(name, command):
-    print(f"\n{'=' * 50}")
-    print(f"STARTING: {name}")
-    print(f"{'=' * 50}")
+    logger.info("=" * 50)
+    logger.info("STARTING: %s", name)
+    logger.info("=" * 50)
 
     result = subprocess.run(command, check=False)
 
     if result.returncode != 0:
-        print(f"❌ FAILED: {name}")
+        logger.error("FAILED: %s", name)
         sys.exit(result.returncode)
 
-    print(f"✅ COMPLETED: {name}")
+    logger.info("COMPLETED: %s", name)
 
 
 def main():
@@ -37,9 +39,9 @@ def main():
         [sys.executable, "src/transformation/build_gold.py"],
     )
 
-    print("\n" + "=" * 50)
-    print("🎉 CITYPULSE PIPELINE COMPLETED SUCCESSFULLY")
-    print("=" * 50)
+    logger.info("=" * 50)
+    logger.info("CITYPULSE PIPELINE COMPLETED SUCCESSFULLY")
+    logger.info("=" * 50)
 
 
 if __name__ == "__main__":

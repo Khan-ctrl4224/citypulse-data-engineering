@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from weather_validator import validate_weather
+from src.utils.logger import logger
 
 
 BRONZE_DIR = Path("data/bronze/weather")
@@ -17,7 +18,10 @@ def quarantine_file(file_path, data, errors):
     )
 
     if existing_files:
-        print(f"   → Already quarantined: {file_path.name}")
+        logger.warning(
+            "Already quarantined: %s",
+            file_path.name
+        )
         return
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -36,7 +40,10 @@ def quarantine_file(file_path, data, errors):
     with quarantine_path.open("w") as file:
         json.dump(quarantine_record, file, indent=2)
 
-    print(f"   → Quarantined: {quarantine_path}")
+    logger.warning(
+        "Quarantined invalid file: %s",
+        quarantine_path
+    )
 
 
 def validate_bronze_file(file_path):
@@ -46,16 +53,27 @@ def validate_bronze_file(file_path):
     errors = validate_weather(data)
 
     if errors:
-        print(f"\n❌ INVALID: {file_path.name}")
+        logger.warning(
+            "INVALID: %s",
+            file_path.name
+        )
 
         for error in errors:
-            print(f"   [{error['rule']}] {error['message']}")
+            logger.warning(
+                "[%s] %s",
+                error["rule"],
+                error["message"]
+            )
 
         quarantine_file(file_path, data, errors)
 
         return False
 
-    print(f"✅ VALID: {file_path.name}")
+    logger.info(
+        "VALID: %s",
+        file_path.name
+    )
+
     return True
 
 
@@ -63,7 +81,7 @@ def main():
     files = sorted(BRONZE_DIR.glob("*.json"))
 
     if not files:
-        print("No Bronze weather files found.")
+        logger.warning("No Bronze weather files found.")
         return
 
     valid_count = 0
@@ -75,10 +93,10 @@ def main():
         else:
             invalid_count += 1
 
-    print("\nValidation summary")
-    print("------------------")
-    print(f"Valid records:     {valid_count}")
-    print(f"Quarantined:       {invalid_count}")
+    logger.info("Validation summary")
+    logger.info("------------------")
+    logger.info("Valid records: %d", valid_count)
+    logger.info("Quarantined: %d", invalid_count)
 
 
 if __name__ == "__main__":

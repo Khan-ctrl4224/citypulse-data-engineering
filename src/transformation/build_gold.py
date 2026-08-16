@@ -1,53 +1,59 @@
 from src.transformation.db import get_connection
+from src.utils.logger import logger
 
 
 def build_gold():
     con = get_connection()
 
-    con.execute("""
-        CREATE OR REPLACE TABLE weather_gold AS
-        SELECT
-            CAST(observation_time AS DATE) AS observation_date,
-            latitude,
-            longitude,
+    try:
+        logger.info("Building Gold weather analytics table")
 
-            ROUND(AVG(temperature_c), 2) AS avg_temperature_c,
-            ROUND(MIN(temperature_c), 2) AS min_temperature_c,
-            ROUND(MAX(temperature_c), 2) AS max_temperature_c,
+        con.execute("""
+            CREATE OR REPLACE TABLE weather_gold AS
+            SELECT
+                CAST(observation_time AS DATE) AS observation_date,
+                latitude,
+                longitude,
 
-            ROUND(AVG(humidity_pct), 2) AS avg_humidity_pct,
+                ROUND(AVG(temperature_c), 2) AS avg_temperature_c,
+                ROUND(MIN(temperature_c), 2) AS min_temperature_c,
+                ROUND(MAX(temperature_c), 2) AS max_temperature_c,
 
-            ROUND(SUM(precipitation_mm), 2) AS total_precipitation_mm,
-            ROUND(SUM(rain_mm), 2) AS total_rain_mm,
+                ROUND(AVG(humidity_pct), 2) AS avg_humidity_pct,
 
-            ROUND(AVG(wind_speed_kmh), 2) AS avg_wind_speed_kmh,
+                ROUND(SUM(precipitation_mm), 2) AS total_precipitation_mm,
+                ROUND(SUM(rain_mm), 2) AS total_rain_mm,
 
-            COUNT(*) AS observation_count
+                ROUND(AVG(wind_speed_kmh), 2) AS avg_wind_speed_kmh,
 
-        FROM weather_silver
+                COUNT(*) AS observation_count
 
-        GROUP BY
-            CAST(observation_time AS DATE),
-            latitude,
-            longitude
+            FROM weather_silver
 
-        ORDER BY observation_date
-    """)
+            GROUP BY
+                CAST(observation_time AS DATE),
+                latitude,
+                longitude
 
-    result = con.execute("""
-        SELECT *
-        FROM weather_gold
-        ORDER BY observation_date
-    """).fetchall()
+            ORDER BY observation_date
+        """)
 
-    print("Gold table built successfully")
-    print("--------------------------------")
-    print(f"Gold rows: {len(result)}")
+        logger.info("Gold table built successfully")
 
-    for row in result:
-        print(row)
+        result = con.execute("""
+            SELECT *
+            FROM weather_gold
+            ORDER BY observation_date
+        """).fetchall()
 
-    con.close()
+        logger.info("Gold rows: %d", len(result))
+
+        for row in result:
+            logger.info("Gold record: %s", row)
+
+    finally:
+        con.close()
+        logger.info("Gold database connection closed")
 
 
 if __name__ == "__main__":

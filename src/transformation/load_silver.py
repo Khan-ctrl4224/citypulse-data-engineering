@@ -4,6 +4,7 @@ from pathlib import Path
 
 from db import get_connection
 from src.validation.weather_validator import validate_weather
+from src.utils.logger import logger
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,8 @@ def create_silver_table(con):
         )
     """)
 
+    logger.info("Silver table ready")
+
 
 def load_weather_file(con, file_path):
     with file_path.open("r") as file:
@@ -35,7 +38,10 @@ def load_weather_file(con, file_path):
     errors = validate_weather(data)
 
     if errors:
-        print(f"⏭️  SKIPPED: {file_path.name} (failed validation)")
+        logger.warning(
+            "SKIPPED: %s (failed validation)",
+            file_path.name
+        )
         return False
 
     current = data["current"]
@@ -69,7 +75,11 @@ def load_weather_file(con, file_path):
         datetime.now(timezone.utc),
     ))
 
-    print(f"✅ PROCESSED: {file_path.name}")
+    logger.info(
+        "PROCESSED: %s",
+        file_path.name
+    )
+
     return True
 
 
@@ -87,19 +97,18 @@ def main():
             if load_weather_file(con, file_path):
                 processed += 1
 
-        print("\nSilver load complete")
-        print("--------------------")
-        print(f"Files processed: {processed}")
-
         result = con.execute("""
             SELECT COUNT(*)
             FROM weather_silver
         """).fetchone()
 
-        print(f"Silver rows:      {result[0]}")
+        logger.info("Silver load complete")
+        logger.info("Files processed: %d", processed)
+        logger.info("Silver rows: %d", result[0])
 
     finally:
         con.close()
+        logger.info("Silver database connection closed")
 
 
 if __name__ == "__main__":

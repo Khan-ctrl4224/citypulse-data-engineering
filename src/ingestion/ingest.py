@@ -10,6 +10,8 @@ from src.config import (
     BRONZE_DIR,
 )
 
+from src.utils.logger import logger
+
 
 BRONZE_DIR = Path(BRONZE_DIR)
 
@@ -24,8 +26,13 @@ API_URL = (
 
 
 def fetch_weather():
+    logger.info("Fetching weather data from API")
+
     with urlopen(API_URL) as response:
-        return json.load(response)
+        data = json.load(response)
+
+    logger.info("Weather data fetched successfully")
+    return data
 
 
 def save_raw_data(data):
@@ -37,22 +44,19 @@ def save_raw_data(data):
     output_file = BRONZE_DIR / f"weather_{safe_timestamp}.json"
 
     if output_file.exists():
+        logger.info("Observation already exists. Skipping: %s", output_file)
         return output_file, False
 
     with output_file.open("w") as file:
         json.dump(data, file, indent=2)
 
+    logger.info("New observation saved: %s", output_file)
     return output_file, True
 
 
 def main():
     weather_data = fetch_weather()
-    output_file, is_new = save_raw_data(weather_data)
-
-    if is_new:
-        print(f"New observation saved: {output_file}")
-    else:
-        print(f"Observation already exists. Skipping: {output_file}")
+    save_raw_data(weather_data)
 
 
 if __name__ == "__main__":
