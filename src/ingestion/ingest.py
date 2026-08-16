@@ -28,8 +28,13 @@ API_URL = (
 def fetch_weather():
     logger.info("Fetching weather data from API")
 
-    with urlopen(API_URL) as response:
-        data = json.load(response)
+    try:
+        with urlopen(API_URL, timeout=10) as response:
+            data = json.load(response)
+
+    except Exception:
+        logger.exception("Failed to fetch weather data")
+        raise
 
     logger.info("Weather data fetched successfully")
     return data
